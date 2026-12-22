@@ -1,5 +1,5 @@
 # Theme
-remote_theme: 'epidrome/cover-card'
+remote_theme: 'epidrome/cover-card@7c34a14891fd39112601598400a4effd6c3b2b70'
 
 # Title and tag line
 title: 'Sander Lijbrink'
