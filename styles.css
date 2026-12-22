@@ -59,6 +59,9 @@ body::before {
 .portrait-frame {
   position: relative;
   width: min(34vw, 27rem);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .portrait-frame img, .halo {
@@ -72,6 +75,8 @@ body::before {
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .name {
