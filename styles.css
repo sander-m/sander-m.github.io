@@ -48,7 +48,13 @@ main {
 }
 
 .portrait {
+  position: relative;
   width: min(34vw, 27rem);
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
@@ -128,6 +134,10 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   .email { padding: 0 .65rem; }
 }
 
+@keyframes orbit {
+  to { transform: rotate(1turn); }
+}
+
 @keyframes arrive {
   from {
     opacity: 0;
@@ -149,6 +159,30 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
   .portrait { animation: settle 800ms var(--ease-out) backwards; }
 
+  /* Clip the rotating gradient to a thin outline outside the photo. */
+  @supports (mask-composite: exclude) {
+    .halo {
+      position: absolute;
+      inset: -8px;
+      padding: 2px;
+      border-radius: 50% 50% calc(1.6rem + 8px) calc(1.6rem + 8px) / 40% 40% calc(1.6rem + 8px) calc(1.6rem + 8px);
+      overflow: hidden;
+      pointer-events: none;
+      mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+      mask-composite: exclude;
+    }
+
+    .halo::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        #ffffff30 0deg 235deg, var(--lime) 328deg, #fff 345deg, #ffffff30 360deg
+      );
+      animation: orbit 8s linear infinite;
+    }
+  }
+
   h1, p, nav {
     animation: arrive 620ms var(--ease-out) backwards;
   }
@@ -156,7 +190,7 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   h1 { animation-delay: 80ms; }
   p { animation-delay: 160ms; }
   nav { animation-delay: 240ms; }
-  
+
   /* Reveal focused links immediately without restarting the animation on blur. */
   nav:focus-within {
     opacity: 1 !important;
