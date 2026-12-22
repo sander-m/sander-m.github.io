@@ -12,7 +12,8 @@
   --control-size: 3.25rem;
   --control-gap: .7rem;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --stagger: 80ms;
+  --entrance: 420ms;
+  --stagger: 45ms;
   --orbit-duration: 12s;
 }
 
@@ -162,19 +163,16 @@ body::before {
 @keyframes arrive {
   from {
     opacity: var(--start-opacity, 0);
-    transform: translateY(var(--rise, 14px));
+    transform: translateY(var(--rise, 8px));
   }
 }
 
 @keyframes settle {
-  from {
-    opacity: 0;
-    transform: scale(.965);
-  }
+  from { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portrait-frame { animation: settle 800ms var(--ease-out) backwards; }
+  .portrait-frame { animation: settle var(--entrance) ease-out; }
 
   @supports (mask-composite: exclude) {
     .halo {
@@ -196,16 +194,18 @@ body::before {
         #ffffff24 0deg 180deg, #b5ed5866 270deg,
         #e7ffb9cf 312deg, #ffffff24 360deg
       );
+      /* Start rotating once the entrance has finished. */
       animation: orbit var(--orbit-duration) linear infinite;
+      animation-delay: calc(var(--entrance) + 2 * var(--stagger));
     }
   }
 
   .name, .role, .contacts {
-    animation: arrive 620ms var(--ease-out) var(--stagger) backwards;
+    animation: arrive var(--entrance) ease-out backwards;
   }
 
-  .role { animation-delay: calc(2 * var(--stagger)); }
-  .contacts { animation-delay: calc(3 * var(--stagger)); }
+  .role { animation-delay: var(--stagger); }
+  .contacts { animation-delay: calc(2 * var(--stagger)); }
 
   /* Keep the same animation timeline when keyboard focus enters or leaves. */
   .contacts:focus-within {
