@@ -1,0 +1,129 @@
+:root {
+  color-scheme: light dark;
+  --paper: #fff;
+  --forest: #061714;
+  --lime: #b5ed58;
+  --ink: var(--forest);
+  --accent: #09332b;
+  --line: color-mix(in srgb, var(--forest) 53%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #071613;
+    --background-opacity: .38;
+    --ink: #f3f6eb;
+    --accent: #c3ed79;
+    --line: #ffffff88;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 3rem 5vw;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("background.jpg") center / cover;
+  opacity: var(--background-opacity, .8);
+}
+
+main {
+  display: flex;
+  align-items: center;
+  gap: min(8vw, 7rem);
+}
+
+.portrait {
+  width: min(34vw, 27rem);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 50% 50% 1.6rem 1.6rem / 40% 40% 1.6rem 1.6rem;
+}
+
+h1 {
+  font-size: min(9.6vw, 8rem);
+  margin: 0 0 0 -.046em;
+  letter-spacing: -.055em;
+  line-height: .9;
+}
+
+h1 span, strong { color: var(--accent); }
+
+p {
+  margin: 1.6rem 0 2.6rem;
+  font-size: clamp(1.15rem, 2vw, 1.65rem);
+  letter-spacing: -.035em;
+}
+
+nav, a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+}
+
+nav { justify-content: flex-start; flex-wrap: wrap; }
+
+a {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 2rem;
+  border: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+a svg { width: 1.32rem; }
+
+.email {
+  width: auto;
+  padding: 0 1.4rem;
+  color: var(--paper);
+  background: var(--ink);
+  border-color: transparent;
+}
+
+a:hover, a:focus-visible {
+  background: var(--lime);
+  border-color: transparent;
+  color: var(--forest);
+}
+
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+@media (max-width: 48rem) {
+  main {
+    flex-direction: column;
+    text-align: center;
+    gap: 2rem;
+  }
+
+  .portrait { width: min(58vw, 30svh, 16rem); }
+  h1 { font-size: min(17vw, 5rem); }
+  p { margin: 1.2rem 0 1.8rem; }
+  nav { justify-content: center; gap: .5rem; }
+  a { width: 2.8rem; height: 2.8rem; }
+  .email { padding: 0 .85rem; gap: .45rem; }
+}
+
+@media (max-width: 22rem) {
+  body { padding: 1.5rem 3vw; }
+  nav { gap: .4rem; }
+  .email { padding: 0 .65rem; }
+}
