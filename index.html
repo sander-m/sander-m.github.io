@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preload" as="image" href="avatar-672.jpg"
+        imagesrcset="avatar-672.jpg 672w, avatar-1176.jpg 1176w"
+        imagesizes="(max-width: 48rem) min(78vw, 41svh, 22rem), min(46vw, 36.5rem)" fetchpriority="high">
+  <link rel="preload" as="image" href="background.jpg">
   <title>Sander Lijbrink · Software Engineer at Shopify</title>
   <meta name="description" content="Sander Lijbrink, software engineer at Shopify. Get in touch by email or find me on LinkedIn and GitHub.">
   <link rel="canonical" href="https://sander.lijbrink.dev/">
@@ -12,9 +16,253 @@
   <meta property="og:url" content="https://sander.lijbrink.dev/">
   <meta property="og:image" content="https://sander.lijbrink.dev/avatar-1176.jpg">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=348861c25de1">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #fff;
+      --forest: #061714;
+      --lime: #b5ed58;
+      --ink: var(--forest);
+      --accent: #09332b;
+      --line: color-mix(in srgb, var(--ink) 53%, transparent);
+      --background-opacity: .8;
+      --corner: 1.6rem;
+      --halo-gap: 8px;
+      --control-size: 3.25rem;
+      --control-gap: .7rem;
+      --ease-out: cubic-bezier(.22, 1, .36, 1);
+      --entrance: 1.1s;
+      --orbit-duration: 12s;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #071613;
+        --ink: #f3f6eb;
+        --accent: #c3ed79;
+        --background-opacity: .38;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: clamp(1.5rem, 6svh, 3rem) 5vw;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      /* Average color of the original image, under the same light/dark tint. */
+      background: #567f54;
+      pointer-events: none;
+      opacity: var(--background-opacity);
+    }
+
+    .backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: clamp(2rem, 8vw, 7rem);
+    }
+
+    .portrait-frame {
+      position: relative;
+      width: min(34vw, 27rem);
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .portrait-frame img, .halo {
+      border-radius: 50% 50% var(--radius) var(--radius) / 40% 40% var(--radius) var(--radius);
+    }
+
+    .portrait-frame img {
+      --radius: var(--corner);
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .name {
+      font-size: clamp(4rem, 9.6vw, 8rem);
+      margin: 0 0 0 -.046em;
+      letter-spacing: -.055em;
+      line-height: .9;
+    }
+
+    .accent { color: var(--accent); }
+
+    .role {
+      margin: 1.6rem 0 2.6rem;
+      font-size: clamp(1.15rem, 2vw, 1.65rem);
+      letter-spacing: -.035em;
+    }
+
+    .contacts, .contact {
+      display: flex;
+      align-items: center;
+      gap: var(--control-gap);
+    }
+
+    .contacts { flex-wrap: wrap; }
+
+    .contact {
+      justify-content: center;
+      width: var(--control-size);
+      height: var(--control-size);
+      border-radius: 2rem;
+      border: 1px solid var(--line);
+      color: inherit;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .contact svg { width: 1.32rem; }
+
+    .email {
+      width: auto;
+      padding: 0 clamp(.65rem, 4vw - .15rem, 1.4rem);
+      color: var(--paper);
+      background: var(--ink);
+      border-color: transparent;
+    }
+
+    .contact:is(:hover, :focus-visible) {
+      background: var(--lime);
+      border-color: transparent;
+      color: var(--forest);
+    }
+
+    .contact:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 48rem) {
+      .profile {
+        --control-size: 2.8rem;
+        --control-gap: clamp(.4rem, 2vw, .5rem);
+        flex-direction: column;
+        text-align: center;
+        gap: 2rem;
+      }
+
+      .portrait-frame { width: min(58vw, 30svh, 16rem); }
+      .name { font-size: clamp(3rem, 17vw, 5rem); }
+      .role { margin: 1.2rem 0 1.8rem; }
+      .contacts { justify-content: center; }
+    }
+
+    @media (min-width: 35rem) and (max-height: 31rem) {
+      .profile {
+        flex-direction: row;
+        gap: 5vw;
+        text-align: left;
+      }
+
+      .portrait-frame { width: min(32vw, 62svh); }
+      .name { font-size: clamp(2.75rem, 16svh, 5rem); }
+      .role { margin: .75rem 0 1rem; }
+      .contacts { justify-content: flex-start; }
+    }
+
+    @keyframes orbit {
+      to { transform: rotate(1turn); }
+    }
+
+    @keyframes reveal {
+      from { opacity: var(--initial-opacity, 0); }
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .backdrop img { animation: reveal 450ms ease-out; }
+
+      .portrait-frame, .details {
+        animation: reveal var(--entrance) cubic-bezier(.32, .12, .22, 1);
+      }
+
+      /* Only the two images wait for decoding. */
+      .backdrop img.pending, .portrait-frame.pending {
+        animation: none;
+        opacity: 0;
+      }
+
+      .details:focus-within { --initial-opacity: 1; }
+
+      @supports (mask-composite: exclude) {
+        .halo {
+          --radius: calc(var(--corner) + var(--halo-gap));
+          position: absolute;
+          inset: calc(-1 * var(--halo-gap));
+          padding: 2px;
+          overflow: hidden;
+          pointer-events: none;
+          mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+          mask-composite: exclude;
+        }
+
+        .halo::before {
+          content: "";
+          position: absolute;
+          inset: -50%;
+          background: conic-gradient(
+            #ffffff24 0deg 180deg, #b5ed5866 270deg,
+            #e7ffb9cf 312deg, #ffffff24 360deg
+          );
+          animation: orbit var(--orbit-duration) linear infinite;
+        }
+      }
+
+      .contact {
+        transition: transform 200ms var(--ease-out), background-color 160ms,
+                    border-color 160ms, color 160ms;
+      }
+
+      @media (hover: hover) {
+        .contact:hover { transform: translateY(-2px); }
+      }
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active) {
+      :root {
+        --accent: var(--ink);
+        --line: currentColor;
+      }
+
+      .backdrop, .halo { display: none; }
+      .email, .contact:is(:hover, :focus-visible) { border-color: currentColor; }
+    }
+
+    @media (forced-colors: active) {
+      .contact:focus-visible { outline-color: Highlight; }
+    }
+  </style>
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true">
+    <img src="background.jpg" alt="" decoding="async">
+  </div>
   <main class="profile">
     <div class="portrait portrait-frame">
       <span class="halo" aria-hidden="true"></span>
@@ -24,7 +272,7 @@
            fetchpriority="high" decoding="async" width="1176" height="1092"
            alt="Sander hiking in the mountains">
     </div>
-    <div>
+    <div class="details">
       <h1 class="name">Sander<br>Lijbrink<span class="accent">.</span></h1>
       <p class="role">Software Engineer at <strong class="accent">Shopify</strong></p>
       <nav class="contacts" aria-label="Contact and profiles">
@@ -50,13 +298,16 @@
     </div>
   </main>
   <script>
-    const photo = document.querySelector('.portrait-frame img');
-    if (!photo.complete && photo.decode) {
-      const frame = photo.parentElement;
-      const show = () => frame.classList.remove('loading');
-      frame.classList.add('loading');
-      photo.addEventListener('load', () => photo.decode().then(show, show), { once: true });
-      photo.addEventListener('error', show, { once: true });
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches && HTMLImageElement.prototype.decode) {
+      function revealWhenReady(image, element = image) {
+        element.classList.add('pending');
+        const reveal = () => element.classList.remove('pending');
+        image.decode().then(reveal, reveal);
+      }
+
+      const frame = document.querySelector('.portrait-frame');
+      revealWhenReady(document.querySelector('.backdrop img'));
+      revealWhenReady(frame.querySelector('img'), frame);
     }
   </script>
 </body>
