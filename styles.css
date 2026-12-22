@@ -170,6 +170,9 @@ body::before {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .portrait-frame { transition: opacity 650ms ease-out; }
+  .portrait-frame.loading { opacity: 0; }
+
   .profile {
     animation: reveal var(--entrance) cubic-bezier(.32, .12, .22, 1);
   }

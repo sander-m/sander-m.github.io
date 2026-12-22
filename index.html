@@ -12,7 +12,7 @@
   <meta property="og:url" content="https://sander.lijbrink.dev/">
   <meta property="og:image" content="https://sander.lijbrink.dev/avatar-1176.jpg">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=43f383782f13">
+  <link rel="stylesheet" href="styles.css?v=348861c25de1">
 </head>
 <body>
   <main class="profile">
@@ -49,5 +49,15 @@
       </nav>
     </div>
   </main>
+  <script>
+    const photo = document.querySelector('.portrait-frame img');
+    if (!photo.complete && photo.decode) {
+      const frame = photo.parentElement;
+      const show = () => frame.classList.remove('loading');
+      frame.classList.add('loading');
+      photo.addEventListener('load', () => photo.decode().then(show, show), { once: true });
+      photo.addEventListener('error', show, { once: true });
+    }
+  </script>
 </body>
 </html>
