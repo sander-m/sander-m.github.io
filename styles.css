@@ -5,16 +5,23 @@
   --lime: #b5ed58;
   --ink: var(--forest);
   --accent: #09332b;
-  --line: color-mix(in srgb, var(--forest) 53%, transparent);
+  --line: color-mix(in srgb, var(--ink) 53%, transparent);
+  --background-opacity: .8;
+  --corner: 1.6rem;
+  --halo-gap: 8px;
+  --control-size: 3.25rem;
+  --control-gap: .7rem;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --stagger: 80ms;
+  --orbit-duration: 12s;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #071613;
-    --background-opacity: .38;
     --ink: #f3f6eb;
     --accent: #c3ed79;
-    --line: #ffffff88;
+    --background-opacity: .38;
   }
 }
 
@@ -26,7 +33,7 @@ body {
   min-height: 100svh;
   display: grid;
   place-items: center;
-  padding: 3rem 5vw;
+  padding: clamp(1.5rem, 6svh, 3rem) 5vw;
   font-family: "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -38,56 +45,60 @@ body::before {
   inset: 0;
   z-index: -1;
   background: url("background.jpg") center / cover;
-  opacity: var(--background-opacity, .8);
+  opacity: var(--background-opacity);
 }
 
-main {
+.profile {
   display: flex;
   align-items: center;
-  gap: min(8vw, 7rem);
+  gap: clamp(2rem, 8vw, 7rem);
 }
 
-.portrait {
+.portrait-frame {
   position: relative;
   width: min(34vw, 27rem);
 }
 
-.portrait img {
+.portrait-frame img, .halo {
+  border-radius: 50% 50% var(--radius) var(--radius) / 40% 40% var(--radius) var(--radius);
+}
+
+.portrait-frame img {
+  --radius: var(--corner);
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: 50% 50% 1.6rem 1.6rem / 40% 40% 1.6rem 1.6rem;
 }
 
-h1 {
-  font-size: min(9.6vw, 8rem);
+.name {
+  font-size: clamp(4rem, 9.6vw, 8rem);
   margin: 0 0 0 -.046em;
   letter-spacing: -.055em;
   line-height: .9;
 }
 
-h1 span, strong { color: var(--accent); }
+.accent { color: var(--accent); }
 
-p {
+.role {
   margin: 1.6rem 0 2.6rem;
   font-size: clamp(1.15rem, 2vw, 1.65rem);
   letter-spacing: -.035em;
 }
 
-nav, a {
+.contacts, .contact {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: .7rem;
+  gap: var(--control-gap);
 }
 
-nav { justify-content: flex-start; flex-wrap: wrap; }
+.contacts { flex-wrap: wrap; }
 
-a {
-  width: 3.25rem;
-  height: 3.25rem;
+.contact {
+  justify-content: center;
+  width: var(--control-size);
+  height: var(--control-size);
   border-radius: 2rem;
   border: 1px solid var(--line);
   color: inherit;
@@ -95,43 +106,53 @@ a {
   font-weight: 600;
 }
 
-a svg { width: 1.32rem; }
+.contact svg { width: 1.32rem; }
 
 .email {
   width: auto;
-  padding: 0 1.4rem;
+  padding: 0 clamp(.65rem, 4vw - .15rem, 1.4rem);
   color: var(--paper);
   background: var(--ink);
   border-color: transparent;
 }
 
-a:hover, a:focus-visible {
+.contact:is(:hover, :focus-visible) {
   background: var(--lime);
   border-color: transparent;
   color: var(--forest);
 }
 
-a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.contact:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
 
 @media (max-width: 48rem) {
-  main {
+  .profile {
+    --control-size: 2.8rem;
+    --control-gap: clamp(.4rem, 2vw, .5rem);
     flex-direction: column;
     text-align: center;
     gap: 2rem;
   }
 
-  .portrait { width: min(58vw, 30svh, 16rem); }
-  h1 { font-size: min(17vw, 5rem); }
-  p { margin: 1.2rem 0 1.8rem; }
-  nav { justify-content: center; gap: .5rem; }
-  a { width: 2.8rem; height: 2.8rem; }
-  .email { padding: 0 .85rem; gap: .45rem; }
+  .portrait-frame { width: min(58vw, 30svh, 16rem); }
+  .name { font-size: clamp(3rem, 17vw, 5rem); }
+  .role { margin: 1.2rem 0 1.8rem; }
+  .contacts { justify-content: center; }
 }
 
-@media (max-width: 22rem) {
-  body { padding: 1.5rem 3vw; }
-  nav { gap: .4rem; }
-  .email { padding: 0 .65rem; }
+@media (min-width: 35rem) and (max-height: 31rem) {
+  .profile {
+    flex-direction: row;
+    gap: 5vw;
+    text-align: left;
+  }
+
+  .portrait-frame { width: min(32vw, 62svh); }
+  .name { font-size: clamp(2.75rem, 16svh, 5rem); }
+  .role { margin: .75rem 0 1rem; }
+  .contacts { justify-content: flex-start; }
 }
 
 @keyframes orbit {
@@ -140,8 +161,8 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 @keyframes arrive {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    opacity: var(--start-opacity, 0);
+    transform: translateY(var(--rise, 14px));
   }
 }
 
@@ -153,19 +174,14 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  main {
-    --ease-out: cubic-bezier(.22, 1, .36, 1);
-  }
+  .portrait-frame { animation: settle 800ms var(--ease-out) backwards; }
 
-  .portrait { animation: settle 800ms var(--ease-out) backwards; }
-
-  /* Clip the rotating gradient to a thin outline outside the photo. */
   @supports (mask-composite: exclude) {
     .halo {
+      --radius: calc(var(--corner) + var(--halo-gap));
       position: absolute;
-      inset: -8px;
+      inset: calc(-1 * var(--halo-gap));
       padding: 2px;
-      border-radius: 50% 50% calc(1.6rem + 8px) calc(1.6rem + 8px) / 40% 40% calc(1.6rem + 8px) calc(1.6rem + 8px);
       overflow: hidden;
       pointer-events: none;
       mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
@@ -177,32 +193,46 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
       position: absolute;
       inset: -50%;
       background: conic-gradient(
-        #ffffff30 0deg 235deg, var(--lime) 328deg, #fff 345deg, #ffffff30 360deg
+        #ffffff24 0deg 180deg, #b5ed5866 270deg,
+        #e7ffb9cf 312deg, #ffffff24 360deg
       );
-      animation: orbit 8s linear infinite;
+      animation: orbit var(--orbit-duration) linear infinite;
     }
   }
 
-  h1, p, nav {
-    animation: arrive 620ms var(--ease-out) backwards;
+  .name, .role, .contacts {
+    animation: arrive 620ms var(--ease-out) var(--stagger) backwards;
   }
 
-  h1 { animation-delay: 80ms; }
-  p { animation-delay: 160ms; }
-  nav { animation-delay: 240ms; }
+  .role { animation-delay: calc(2 * var(--stagger)); }
+  .contacts { animation-delay: calc(3 * var(--stagger)); }
 
-  /* Reveal focused links immediately without restarting the animation on blur. */
-  nav:focus-within {
-    opacity: 1 !important;
-    transform: none !important;
+  /* Keep the same animation timeline when keyboard focus enters or leaves. */
+  .contacts:focus-within {
+    --start-opacity: 1;
+    --rise: 0px;
   }
 
-  a {
+  .contact {
     transition: transform 200ms var(--ease-out), background-color 160ms,
                 border-color 160ms, color 160ms;
   }
 
   @media (hover: hover) {
-    a:hover { transform: translateY(-2px); }
+    .contact:hover { transform: translateY(-2px); }
   }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  :root {
+    --accent: var(--ink);
+    --line: currentColor;
+  }
+
+  body::before, .halo { display: none; }
+  .email, .contact:is(:hover, :focus-visible) { border-color: currentColor; }
+}
+
+@media (forced-colors: active) {
+  .contact:focus-visible { outline-color: Highlight; }
 }
