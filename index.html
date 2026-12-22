@@ -202,8 +202,8 @@
         animation: reveal var(--entrance) cubic-bezier(.32, .12, .22, 1);
       }
 
-      /* Only script-managed elements wait. Keyboard focus always wins. */
-      .pending:not(:focus-within) {
+      /* Only the two images wait for decoding. */
+      .backdrop img.pending, .portrait-frame.pending {
         animation: none;
         opacity: 0;
       }
@@ -299,23 +299,15 @@
   </main>
   <script>
     if (matchMedia('(prefers-reduced-motion: no-preference)').matches && HTMLImageElement.prototype.decode) {
-      const background = document.querySelector('.backdrop img');
+      function revealWhenReady(image, element = image) {
+        element.classList.add('pending');
+        const reveal = () => element.classList.remove('pending');
+        image.decode().then(reveal, reveal);
+      }
+
       const frame = document.querySelector('.portrait-frame');
-      const details = document.querySelector('.details');
-      const show = element => element.classList.remove('pending');
-      const ready = image => image.decode().catch(() => {});
-
-      for (const element of [background, frame, details]) element.classList.add('pending');
-
-      const backdropReady = ready(background).then(() => show(background));
-      const portraitReady = ready(frame.querySelector('img'));
-
-      // Start together on fast loads. Never hold the text for a slow image.
-      const deadline = new Promise(resolve => setTimeout(resolve, 200));
-      Promise.race([Promise.all([backdropReady, portraitReady]), deadline]).then(() => {
-        show(details);
-        portraitReady.then(() => show(frame));
-      });
+      revealWhenReady(document.querySelector('.backdrop img'));
+      revealWhenReady(frame.querySelector('img'), frame);
     }
   </script>
 </body>
