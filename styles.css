@@ -12,9 +12,7 @@
   --control-size: 3.25rem;
   --control-gap: .7rem;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --entrance: 900ms;
-  --entrance-easing: cubic-bezier(.28, .55, .28, 1);
-  --stagger: 90ms;
+  --entrance: 1.1s;
   --orbit-duration: 12s;
 }
 
@@ -59,6 +57,9 @@ body::before {
 .portrait-frame {
   position: relative;
   width: min(34vw, 27rem);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .portrait-frame img, .halo {
@@ -72,6 +73,8 @@ body::before {
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .name {
@@ -161,19 +164,18 @@ body::before {
   to { transform: rotate(1turn); }
 }
 
-@keyframes arrive {
-  from {
-    opacity: var(--start-opacity, 0);
-    transform: translateY(var(--rise, 8px));
-  }
-}
-
-@keyframes settle {
-  from { opacity: 0; }
+@keyframes reveal {
+  from { opacity: var(--initial-opacity, 0); }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portrait-frame { animation: settle var(--entrance) var(--entrance-easing); }
+  .profile {
+    animation: reveal var(--entrance) cubic-bezier(.32, .12, .22, 1);
+  }
+
+  /* Reveal the entire profile immediately on keyboard navigation. */
+  .profile:focus-within { --initial-opacity: 1; }
 
   @supports (mask-composite: exclude) {
     .halo {
@@ -195,23 +197,8 @@ body::before {
         #ffffff24 0deg 180deg, #b5ed5866 270deg,
         #e7ffb9cf 312deg, #ffffff24 360deg
       );
-      /* Start rotating once the entrance has finished. */
       animation: orbit var(--orbit-duration) linear infinite;
-      animation-delay: calc(var(--entrance) + 2 * var(--stagger));
     }
-  }
-
-  .name, .role, .contacts {
-    animation: arrive var(--entrance) var(--entrance-easing) backwards;
-  }
-
-  .role { animation-delay: var(--stagger); }
-  .contacts { animation-delay: calc(2 * var(--stagger)); }
-
-  /* Keep the same animation timeline when keyboard focus enters or leaves. */
-  .contacts:focus-within {
-    --start-opacity: 1;
-    --rise: 0px;
   }
 
   .contact {
