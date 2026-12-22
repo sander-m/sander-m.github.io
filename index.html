@@ -196,19 +196,18 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .backdrop img { animation: reveal 450ms ease-out; }
-
-      .portrait-frame, .details {
+      .backdrop img, .portrait-frame, .details {
         animation: reveal var(--entrance) cubic-bezier(.32, .12, .22, 1);
       }
 
-      /* Only the two images wait for decoding. */
-      .backdrop img.pending, .portrait-frame.pending {
+      .backdrop img.pending, .portrait-frame.pending, .details.pending:not(:focus-within) {
+        pointer-events: none;
         animation: none;
         opacity: 0;
       }
 
       .details:focus-within { --initial-opacity: 1; }
+      .unavailable { visibility: hidden; }
 
       @supports (mask-composite: exclude) {
         .halo {
@@ -299,15 +298,29 @@
   </main>
   <script>
     if (matchMedia('(prefers-reduced-motion: no-preference)').matches && HTMLImageElement.prototype.decode) {
-      function revealWhenReady(image, element = image) {
+      const details = document.querySelector('.details');
+      const frame = document.querySelector('.portrait-frame');
+      const background = document.querySelector('.backdrop img');
+      const reveal = element => element.classList.remove('pending');
+
+      function prepare(image, element) {
         element.classList.add('pending');
-        const reveal = () => element.classList.remove('pending');
-        image.decode().then(reveal, reveal);
+        return image.decode().catch(() => {
+          if (image.complete && !image.naturalWidth) element.classList.add('unavailable');
+        });
       }
 
-      const frame = document.querySelector('.portrait-frame');
-      revealWhenReady(document.querySelector('.backdrop img'));
-      revealWhenReady(frame.querySelector('img'), frame);
+      details.classList.add('pending');
+      const portraitReady = prepare(frame.querySelector('img'), frame);
+      const backgroundReady = prepare(background, background);
+
+      // Reveal together as soon as possible. Late images can join independently.
+      const deadline = new Promise(resolve => setTimeout(resolve, 1500));
+      Promise.race([Promise.all([portraitReady, backgroundReady]), deadline]).then(() => {
+        reveal(details);
+        portraitReady.then(() => reveal(frame));
+        backgroundReady.then(() => reveal(background));
+      });
     }
   </script>
 </body>
