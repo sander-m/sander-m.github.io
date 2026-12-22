@@ -12,8 +12,9 @@
   --control-size: 3.25rem;
   --control-gap: .7rem;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --entrance: 420ms;
-  --stagger: 45ms;
+  --entrance: 900ms;
+  --entrance-easing: cubic-bezier(.28, .55, .28, 1);
+  --stagger: 90ms;
   --orbit-duration: 12s;
 }
 
@@ -172,7 +173,7 @@ body::before {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portrait-frame { animation: settle var(--entrance) ease-out; }
+  .portrait-frame { animation: settle var(--entrance) var(--entrance-easing); }
 
   @supports (mask-composite: exclude) {
     .halo {
@@ -201,7 +202,7 @@ body::before {
   }
 
   .name, .role, .contacts {
-    animation: arrive var(--entrance) ease-out backwards;
+    animation: arrive var(--entrance) var(--entrance-easing) backwards;
   }
 
   .role { animation-delay: var(--stagger); }
